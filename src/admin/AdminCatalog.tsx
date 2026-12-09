@@ -1,5 +1,6 @@
 import { ArrowDown, Pencil, Plus, Archive } from 'lucide-react'
 import { useCallback, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { api, listAll, messageOf, request } from '../api/client'
 import { usePage, useRemote } from '../api/hooks'
 import type { Location, Named, Quest } from '../api/models'
@@ -15,7 +16,9 @@ export function AdminCatalog({ resource }: { resource: Resource }) {
   const { token } = useAuth()
   const path = '/admin/' + resource
   const listing = usePage<Entry>(path, { limit: 20 }, token)
-  const [editor, setEditor] = useState<{ id?: string }>()
+  const [search, setSearch] = useSearchParams()
+  const [editingId, setEditingId] = useState<string>()
+  const creating = search.get('new') === '1'
   const [target, setTarget] = useState<{ id: string; label: string; etag: string }>()
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string>()
@@ -33,9 +36,18 @@ export function AdminCatalog({ resource }: { resource: Resource }) {
   }, [resource, token])
   const references = useRemote(loadReferences)
 
+  function closeEditor() {
+    setEditingId(undefined)
+    if (creating) {
+      const next = new URLSearchParams(search)
+      next.delete('new')
+      setSearch(next, { replace: true })
+    }
+  }
+
   function saved() {
-    setFeedback(editor?.id ? 'Изменения сохранены' : 'Запись добавлена')
-    setEditor(undefined)
+    setFeedback(editingId ? 'Изменения сохранены' : 'Запись добавлена')
+    closeEditor()
     listing.refresh()
   }
 
@@ -60,7 +72,7 @@ export function AdminCatalog({ resource }: { resource: Resource }) {
     setError(undefined)
     try {
       await api(path + '/' + target.id, { method: 'DELETE', token, etag: target.etag })
-      if (editor?.id === target.id) setEditor(undefined)
+      if (editingId === target.id) closeEditor()
       setFeedback('Запись отправлена в архив')
       listing.refresh()
     } catch (reason) {
@@ -75,16 +87,20 @@ export function AdminCatalog({ resource }: { resource: Resource }) {
     <section className="admin-content" aria-labelledby="admin-resource">
       <div className="section-heading">
         <h2 id="admin-resource">{resources[resource].label}</h2>
-        <button className="button button-primary" type="button" onClick={() => { setEditor({}); setFeedback(undefined) }}>
+        <button className="button button-primary" type="button" onClick={() => {
+          setEditingId(undefined)
+          setSearch({ new: '1' }, { replace: true })
+          setFeedback(undefined)
+        }}>
           <Plus aria-hidden /> {resources[resource].create}
         </button>
       </div>
       {feedback && <p className="success-text" role="status">{feedback}</p>}
       {error && <ErrorMessage>{error}</ErrorMessage>}
-      {editor && (references.data ? <AdminEditor
-        key={editor.id ?? 'new'}
-        resource={resource} id={editor.id} token={token} references={references.data}
-        onCancel={() => setEditor(undefined)} onSaved={saved} />
+      {(creating || editingId) && (references.data ? <AdminEditor
+        key={editingId ?? 'new'}
+        resource={resource} id={editingId} token={token} references={references.data}
+        onCancel={closeEditor} onSaved={saved} />
         : <Notice title={references.error ? 'Не удалось загрузить данные для формы' : 'Загружаем данные для формы'} error={Boolean(references.error)}
             action={references.error ? <button className="button button-outline" onClick={references.refresh}>Повторить</button> : undefined}>
             {references.error}
@@ -102,12 +118,12 @@ export function AdminCatalog({ resource }: { resource: Resource }) {
               <th scope="col">Действия</th></tr></thead>
             <tbody>{listing.items.map(row => {
               const title = titleOf(row, references.data)
-              return <tr key={row.id} className={editor?.id === row.id ? 'row-selected' : undefined}>
+              return <tr key={row.id} className={editingId === row.id ? 'row-selected' : undefined}>
                 <th scope="row">{title}{'startsAt' in row && <small>{localDate(row.startsAt)}, {localTime(row.startsAt)}</small>}</th>
                 <td>{describe(row)}</td>
                 <td><div className="table-actions">
                   <button className="icon-button" type="button" aria-label={'Редактировать: ' + title}
-                    onClick={() => { setEditor({ id: row.id }); setFeedback(undefined) }}><Pencil aria-hidden /></button>
+                    onClick={() => { closeEditor(); setEditingId(row.id); setFeedback(undefined) }}><Pencil aria-hidden /></button>
                   <button className="icon-button" type="button" aria-label={'Архивировать: ' + title} disabled={busy}
                     onClick={() => { void prepareArchive(row) }}><Archive aria-hidden /></button>
                 </div></td>

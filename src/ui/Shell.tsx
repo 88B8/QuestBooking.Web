@@ -31,7 +31,7 @@ export function Shell() {
             <nav aria-label="Основная навигация">
               <NavLink to="/" end>Каталог</NavLink>
               <NavLink to="/bookings">Мои бронирования</NavLink>
-              {user?.role === 'admin' && <NavLink to="/admin">Управление</NavLink>}
+              {user?.role === 'admin' && <NavLink to="/admin">Админ-панель</NavLink>}
             </nav>
             <div className="header-account">
               {checking ? <span className="muted">Проверяем вход…</span> : user ? <>
@@ -48,6 +48,7 @@ export function Shell() {
           <Link to="/" className="brand footer-brand"><DoorOpen aria-hidden /> QuestBooking</Link>
           <nav aria-label="Навигация в подвале">
             <Link to="/">Каталог</Link><Link to="/bookings">Мои бронирования</Link>
+            {!checking && !user && <Link to="/admin">Вход для администратора</Link>}
           </nav>
         </div>
       </footer>

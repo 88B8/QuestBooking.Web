@@ -1,6 +1,6 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import { BrowserRouter, Link, Navigate, Route, Routes } from 'react-router-dom'
+import { BrowserRouter, Link, Route, Routes } from 'react-router-dom'
 import '@fontsource-variable/golos-text'
 import '@fontsource-variable/playfair-display'
 import { AdminPage } from './admin/AdminPage'
@@ -28,8 +28,7 @@ createRoot(document.getElementById('root')!).render(
               <Route path="bookings" element={<main className="container inner-page" id="main"><BookingsPage /></main>} />
             </Route>
             <Route element={<RequireAuth role="admin" />}>
-              <Route path="admin" element={<Navigate to="/admin/quests" replace />} />
-              <Route path="admin/:resource" element={<AdminPage />} />
+              <Route path="admin/:resource?" element={<AdminPage />} />
             </Route>
             <Route path="*" element={<main className="container inner-page" id="main">
               <Notice title="Страница не найдена" action={<Link className="button button-outline" to="/">В каталог</Link>} />

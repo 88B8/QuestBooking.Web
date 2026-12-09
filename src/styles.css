@@ -113,7 +113,7 @@
   .site-footer { margin-top: 64px; border-top: 1px solid var(--line); color: var(--muted); }
   .footer-row { min-height: 92px; display: flex; justify-content: space-between; align-items: center; gap: 20px; }
   .footer-brand { font-size: 16px; color: var(--ink); }
-  .footer-row nav { display: flex; gap: 20px; font-size: 14px; }
+  .footer-row nav { display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: 14px; }
   .footer-row nav a { text-decoration: none; }
   .hero { padding-top: 24px; }
   .hero-frame { isolation: isolate; position: relative; overflow: hidden; min-height: 400px; display: grid; align-items: center;
@@ -221,6 +221,16 @@
     border-radius: 8px; text-decoration: none; color: var(--secondary); }
   .admin-nav a:hover, .admin-nav a[aria-current='page'] { background: var(--raised); }
   .admin-nav a[aria-current='page'] { color: var(--accent); border-color: var(--line); }
+  .admin-overview { display: grid; gap: 32px; }
+  .admin-overview h2 { font-size: 32px; margin-bottom: 16px; }
+  .admin-sections { margin: 0; padding: 0; list-style: none; background: var(--sheet);
+    border: 1px solid var(--line); border-radius: 12px; }
+  .admin-sections li { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 20px; }
+  .admin-sections li + li { border-top: 1px solid var(--line); }
+  .admin-sections li > :last-child { flex-shrink: 0; }
+  .admin-sections h3 a { text-decoration: none; }
+  .admin-sections h3 a:hover { color: var(--accent); text-decoration: underline; text-underline-offset: 4px; }
+  .admin-sections p { margin-top: 4px; font-size: 14px; }
   .admin-table-wrap { overflow-x: auto; background: var(--sheet); border: 1px solid var(--line); border-radius: 12px; }
   table { width: 100%; border-collapse: collapse; font-size: 14px; text-align: start; }
   th, td { padding: 12px 16px; text-align: start; }
@@ -295,6 +305,7 @@
     .history-tail::before { top: -6px; left: -7px; border-top-color: var(--line); border-left-color: transparent; }
     .history-tail::after { top: -6px; right: -7px; bottom: auto; left: auto; border-bottom-color: var(--line); border-right-color: transparent; }
     .admin-booking-filters { grid-template-columns: minmax(0, 1fr); }
+    .admin-sections li { align-items: flex-start; flex-direction: column; gap: 12px; padding: 16px; }
     .schedule-list, .booking-ticket { padding: 16px; }
     .day-row { grid-template-columns: minmax(0, 1fr); gap: 8px; }
     th, td { padding-inline: 8px; }

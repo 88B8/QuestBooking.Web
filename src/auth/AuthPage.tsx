@@ -13,6 +13,7 @@ export function AuthPage({ register = false }: { register?: boolean }) {
   const location = useLocation()
   const requested = (location.state as { returnTo?: string } | null)?.returnTo
   const destination = requested?.startsWith('/') && !requested.startsWith('//') ? requested : null
+  const adminEntry = !register && /^\/admin(?:[/?]|$)/.test(destination ?? '')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string>()
 
@@ -52,9 +53,11 @@ export function AuthPage({ register = false }: { register?: boolean }) {
       <title>{register ? 'Регистрация · QuestBooking' : 'Вход · QuestBooking'}</title>
       <section className="auth-card" aria-labelledby="auth-title">
         <KeyRound aria-hidden />
-        <h1 id="auth-title">{register ? 'Регистрация' : 'Вход в QuestBooking'}</h1>
+        <h1 id="auth-title">{register ? 'Регистрация' : adminEntry ? 'Вход для администратора' : 'Вход в QuestBooking'}</h1>
         {state?.registered ? <p className="success-text" role="status">Учётная запись создана. Войдите, чтобы продолжить</p> :
-          <p>{register ? 'Создайте учётную запись для бронирования сеансов' : 'Войдите, чтобы забронировать сеанс и посмотреть свои брони'}</p>}
+          <p>{register ? 'Создайте учётную запись для бронирования сеансов'
+            : adminEntry ? 'Войдите с учётной записью администратора'
+            : 'Войдите, чтобы забронировать сеанс и посмотреть свои брони'}</p>}
         <form className="form-stack" onSubmit={submit}>
           {register && <label>Имя и фамилия<input name="fullName" autoComplete="name" required maxLength={200} /></label>}
           <label>Логин<input name="login" autoComplete="username" required maxLength={64}
@@ -71,12 +74,12 @@ export function AuthPage({ register = false }: { register?: boolean }) {
             {busy ? 'Выполняем…' : register ? 'Создать учётную запись' : 'Войти'} <ArrowRight aria-hidden />
           </button>
         </form>
-        <p className="auth-switch">
+        {!adminEntry && <p className="auth-switch">
           {register ? 'Уже есть учётная запись? ' : 'Впервые здесь? '}
           <Link to={register ? '/login' : '/register'} state={{ returnTo: destination }}>
             {register ? 'Войти' : 'Зарегистрироваться'}
           </Link>
-        </p>
+        </p>}
       </section>
     </main>
   )
